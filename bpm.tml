@@ -1,6 +1,6 @@
 [package]
 name = "ch395lib"
-version = "2024.4"
+version = "2026.4"
 authors = [ "nobody@nobody.fr",]
 license = "MIT OR Apache-2.0"
 edition = "2018"

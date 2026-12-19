@@ -10,7 +10,7 @@
     ;;@inputX High length
     ;;@inputMEM_RES Ptr of the data to send
     ;;@inputMEM_RESB Adress ptr to read
-    ;;@modifyMEM_RES Tmp
+    ;;@modifyMEM_RES RES + 1 is incremented for each block of 256 bytes sent
     ;;@```ca65
     ;;@sta     RES    ; Ptr low to write
     ;;@sty     RES+1  ; ptr high to write
@@ -48,12 +48,15 @@ entry_point_c:
     sta     CH395_DATA_PORT
     iny
     bne     @loop
+    inc     RES + 1     ; Next block of 256 bytes
     inx
     cpx     RESB + 1
     bne     @loop
 
 
 @decrement:
+    ldy     RESB        ; No remaining byte (length multiple of 256, or 0) ?
+    beq     @exit       ; Yes : the loop below would send 256 bytes
     ldy     #$00
 
 @L1:

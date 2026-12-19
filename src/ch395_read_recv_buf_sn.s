@@ -10,6 +10,7 @@
     ;;@inputX length high
     ;;@inputMEM_RES ptr to fill
     ;;@modifyMEM_RESB tmp value
+    ;;@modifyMEM_RES RES + 1 is incremented for each block of 256 bytes read
     sty     RESB        ; Save length
     stx     RESB + 1
 
@@ -38,6 +39,8 @@
     bne     @loop2
 
 @decrement:
+    ldy     RESB        ; No remaining byte (length multiple of 256, or 0) ?
+    beq     @exit       ; Yes : the loop below would read 256 bytes
     ldy     #$00
 
 @L1:
@@ -47,5 +50,6 @@
     cpy     RESB
     bne     @L1
 
+@exit:
     rts
 .endproc
