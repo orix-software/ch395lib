@@ -149,11 +149,11 @@ jobs:
             chmod 755 ../bpm/src/bpm
             echo "/home/runner/work/file/cc65/bin" >> $GITHUB_PATH
             echo "Bpm version :"
-            bpm  --force-update  -V
-            bpm  --force-update  -V
+            # Without --replace-for-new-project, bpm asks a question for each plugin : no keyboard here (EOFError)
+            bpm --force-update --replace-for-new-project
             echo Using bpm ...
-            bpm --force-update plugins install orixsdk
             bpm --force-update build
+            bpm build
           else
             CC65_HOME=${GITHUB_WORKSPACE}/../cc65 make
           fi
@@ -200,11 +200,24 @@ jobs:
 
       - name: Upload if bpm
         id: bpm_upload
+        env:
+          # secrets.HASH and BRANCH_NAME are only defined in the "upload" job, not here
+          hash: ${{ secrets.HASH }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
           if [ -f "bpm.tml" ]; then
             export BPM_PUBLISH_KEY=$hash
-            export PATH=$PATH:../bpm/src/:${GITHUB_WORKSPACE}/../cc65/bin
-            if [ "$BRANCH_NAME" = "master" -o "$BRANCH_NAME" = "main" ]; then bpm --force-update -V;--force-update publish --official; else bpm publish --alpha; fi
+            # cc65 was moved back into the workspace by the "Post compilation" step (for the cache)
+            export CC65_HOME=${GITHUB_WORKSPACE}/cc65
+            export PATH=$PATH:../bpm/src/:${CC65_HOME}/bin
+            cl65 -V
+            # zx02 is needed by bpm publish to build the .opk package (not available with apt)
+            git clone --depth 1 https://github.com/dmsc/zx02.git ../zx02
+            make -C ../zx02
+            export PATH=$PATH:$(realpath ../zx02/build)
+            which zx02
+            echo "Branch : $BRANCH_NAME Pushing"
+            if [ "$BRANCH_NAME" = "master" -o "$BRANCH_NAME" = "main" ]; then echo "Publishing official version (branch $BRANCH_NAME)"; bpm --force-update -V; echo "Now publish"; bpm publish --official; else echo "Publishing alpha version (branch $BRANCH_NAME)"; bpm publish --alpha; fi
             echo "BPM_FOUND=True" >> $GITHUB_OUTPUT
           fi
 

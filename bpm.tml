@@ -10,6 +10,8 @@ codetype = "lib"
 templatecode = ""
 md2hlp = "no"
 documentation = ""
+docsfolder = "docs/"
+default_generatedoc_version = "2026.4.8"
 
 [dependencies]
 
